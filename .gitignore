@@ -27,3 +27,4 @@ dist-ssr
 data
 .env
 .env.*
+node_modules
