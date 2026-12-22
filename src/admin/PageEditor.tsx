@@ -1,6 +1,5 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
@@ -10,6 +9,7 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons
 import { useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useBeforeUnload, useBlocker, useLoaderData, useNavigate, useParams } from 'react-router'
+import { Button } from '../atoms/Button'
 import { api, ApiError } from '../cms/api'
 import type { Page, PageComponent, PageInput } from '../cms/types'
 import { parsePage, type PageErrors } from '../cms/validation'
@@ -25,7 +25,7 @@ export function NewPage() {
 export function EditPage() {
   const { id } = useParams()
   const page = useLoaderData<Page[]>().find((candidate) => candidate.id === id)
-  return page ? <PageEditor key={page.id} page={page} /> : <Typography>This page does not exist.</Typography>
+  return page ? <PageEditor key={page.id} page={page} /> : <Typography>Diese Seite gibt es nicht.</Typography>
 }
 
 function createComponent(type: ComponentName) {
@@ -71,7 +71,7 @@ function PageEditor({ page }: { page?: Page }) {
     const result = parsePage(draft)
     if ('errors' in result) {
       setErrors(result.errors)
-      setMessage('Please check the highlighted fields.')
+      setMessage('Bitte prüfe die markierten Felder.')
       return
     }
     setBusy(true)
@@ -90,7 +90,7 @@ function PageEditor({ page }: { page?: Page }) {
       setErrors(error.errors ?? {})
       setMessage(
         error.status === 401
-          ? 'Your login has expired. Log in again in a second tab, then save here.'
+          ? 'Deine Anmeldung ist abgelaufen. Melde dich in einem zweiten Tab neu an und speichere dann hier.'
           : error.message,
       )
     } finally {
@@ -103,16 +103,16 @@ function PageEditor({ page }: { page?: Page }) {
       <Box component="fieldset" disabled={busy} sx={styles.fieldset}>
         <Box sx={styles.header}>
           <Typography variant="h4" component="h1">
-            {page ? 'Edit page' : 'New page'}
+            {page ? 'Seite bearbeiten' : 'Neue Seite'}
           </Typography>
           <Box sx={styles.headerActions}>
             {page && (
-              <Button href={saved.slug} target="_blank">
-                View
+              <Button color="secondary" href={saved.slug} target="_blank">
+                Ansehen
               </Button>
             )}
-            <Button type="submit" variant="contained" disabled={busy || !hasChanges}>
-              {page && !hasChanges ? 'Saved' : 'Save'}
+            <Button type="submit" disabled={busy || !hasChanges}>
+              {page && !hasChanges ? 'Gespeichert' : 'Speichern'}
             </Button>
           </Box>
         </Box>
@@ -120,12 +120,12 @@ function PageEditor({ page }: { page?: Page }) {
         {errors.components && <Alert severity="error">{errors.components}</Alert>}
 
         <TextField
-          label="Title"
+          label="Titel"
           required
           value={draft.title}
           onChange={(event) => setDraft({ ...draft, title: event.target.value })}
           error={!!errors.title}
-          helperText={errors.title ?? 'Shown in the browser tab.'}
+          helperText={errors.title ?? 'Wird im Browser-Tab angezeigt.'}
         />
         <TextField
           label="Slug"
@@ -133,13 +133,13 @@ function PageEditor({ page }: { page?: Page }) {
           value={draft.slug}
           onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
           error={!!errors.slug}
-          helperText={errors.slug ?? 'The address of the page, for example /projekte. Use / for the home page.'}
+          helperText={errors.slug ?? 'Die Adresse der Seite, zum Beispiel /projekte. Für die Startseite verwende /.'}
         />
 
         <Typography variant="h6" component="h2">
-          Components
+          Komponenten
         </Typography>
-        {draft.components.length === 0 && <Typography>This page is empty. Add a component below.</Typography>}
+        {draft.components.length === 0 && <Typography>Diese Seite ist leer. Füge unten eine Komponente hinzu.</Typography>}
         {draft.components.map((component, index) => {
           const { label, fields } = getDefinition(component.type)
           const props: Record<string, string> = component.props
@@ -147,19 +147,19 @@ function PageEditor({ page }: { page?: Page }) {
             <Paper key={component.id} variant="outlined" sx={styles.component}>
               <Box sx={styles.componentHeader}>
                 <Typography sx={styles.componentLabel}>{label}</Typography>
-                <IconButton disabled={index === 0} onClick={() => move(index, -1)} aria-label={`Move ${label} up`}>
+                <IconButton disabled={index === 0} onClick={() => move(index, -1)} aria-label={`${label} nach oben verschieben`}>
                   <ArrowUpIcon />
                 </IconButton>
                 <IconButton
                   disabled={index === draft.components.length - 1}
                   onClick={() => move(index, 1)}
-                  aria-label={`Move ${label} down`}
+                  aria-label={`${label} nach unten verschieben`}
                 >
                   <ArrowDownIcon />
                 </IconButton>
                 <IconButton
                   onClick={() => setComponents(draft.components.filter(({ id }) => id !== component.id))}
-                  aria-label={`Remove ${label}`}
+                  aria-label={`${label} entfernen`}
                 >
                   <TrashIcon />
                 </IconButton>
@@ -183,20 +183,20 @@ function PageEditor({ page }: { page?: Page }) {
           {componentNames.map((name) => (
             <Button
               key={name}
-              variant="outlined"
+              color="secondary"
               startIcon={<PlusIcon />}
               onClick={() => setComponents([...draft.components, createComponent(name)])}
             >
-              Add {getDefinition(name).label}
+              {getDefinition(name).label} hinzufügen
             </Button>
           ))}
         </Box>
       </Box>
       {blocker.state === 'blocked' && (
         <ConfirmDialog
-          title="Discard changes?"
-          text="This page has changes that are not saved yet."
-          confirmLabel="Discard"
+          title="Änderungen verwerfen?"
+          text="Diese Seite hat Änderungen, die noch nicht gespeichert sind."
+          confirmLabel="Verwerfen"
           onConfirm={() => blocker.proceed()}
           onCancel={() => blocker.reset()}
         />
@@ -216,13 +216,15 @@ const styles = {
   },
   header: {
     display: 'flex',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 2,
   },
   headerActions: {
     display: 'flex',
-    gap: 1,
+    flexWrap: 'wrap',
+    gap: 2,
   },
   component: {
     p: 2,
@@ -240,6 +242,6 @@ const styles = {
   addButtons: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 1,
+    gap: 2,
   },
 } satisfies Record<string, SxProps<Theme>>

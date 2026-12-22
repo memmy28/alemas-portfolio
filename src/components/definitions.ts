@@ -13,10 +13,10 @@ type Definition = {
 export const definitions = {
   hero: {
     label: 'Hero',
-    description: 'Large introduction with a heading (h1) and a subheading.',
+    description: 'Großer Einstieg mit Überschrift (h1) und Unterüberschrift.',
     fields: {
-      heading: { label: 'Heading', type: 'text', required: true },
-      subheading: { label: 'Subheading', type: 'multiline', required: false },
+      heading: { label: 'Überschrift', type: 'text', required: true },
+      subheading: { label: 'Unterüberschrift', type: 'multiline', required: false },
     },
   },
 } satisfies Record<string, Definition>

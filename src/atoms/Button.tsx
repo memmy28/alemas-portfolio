@@ -1,12 +1,14 @@
 import MuiButton, { type ButtonProps as MuiButtonProps } from '@mui/material/Button'
 import type { SxProps, Theme } from '@mui/material/styles'
+import type { ElementType } from 'react'
+import { offsetLayer } from '../theme/offsetLayer'
 
 type ButtonProps = Omit<MuiButtonProps, 'color' | 'variant' | 'sx'> & {
     color?: 'primary' | 'secondary'
+    component?: ElementType
+    to?: string
+    target?: string
 }
-
-const offsetLayer = ({ palette }: Theme) =>
-    `6px 6px 0 -2px ${palette.superwhite.main}, 6px 6px 0 0 ${palette.black.main}`
 
 export function Button({ color = 'primary', ...props }: ButtonProps) {
     return (
@@ -27,7 +29,6 @@ const styles = {
         borderColor: 'black.main',
         px: 4.5,
         py: 0.5,
-        fontFamily: '"Merriweather", serif',
         fontSize: '1.5rem',
         fontWeight: 400,
         boxShadow: offsetLayer,
@@ -38,6 +39,7 @@ const styles = {
             outlineColor: 'black.main',
             outlineOffset: 10,
         },
+        '&.Mui-disabled': { boxShadow: offsetLayer },
         '&:active': { boxShadow: 'none', transform: 'translate(6px, 6px)' },
     },
 } satisfies Record<string, SxProps<Theme>>

@@ -1,9 +1,10 @@
-import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
+import type { SxProps, Theme } from '@mui/material/styles'
+import { Button } from '../atoms/Button'
 
 type ConfirmDialogProps = {
   title: string
@@ -20,14 +21,22 @@ export function ConfirmDialog({ title, text, confirmLabel, onConfirm, onCancel }
       <DialogContent>
         <DialogContentText>{text}</DialogContentText>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onCancel} autoFocus>
-          Cancel
+      <DialogActions sx={styles.actions}>
+        <Button color="secondary" onClick={onCancel} autoFocus>
+          Abbrechen
         </Button>
-        <Button onClick={onConfirm} variant="contained">
+        <Button onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </DialogActions>
     </Dialog>
   )
 }
+
+const styles = {
+  actions: {
+    flexWrap: 'wrap',
+    gap: 1,
+    p: 3,
+  },
+} satisfies Record<string, SxProps<Theme>>

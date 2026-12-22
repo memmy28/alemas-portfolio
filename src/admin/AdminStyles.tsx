@@ -3,11 +3,11 @@ import GlobalStyles from '@mui/material/GlobalStyles'
 export function AdminStyles() {
   return (
     <GlobalStyles
-      styles={(theme) => ({
+      styles={{
         ':root': { colorScheme: 'light' },
         'body #root': { width: '100%', border: 0, textAlign: 'left' },
-        '#root h1, #root h2': { color: theme.palette.text.primary },
-      })}
+        'body h1, body h2': { color: 'inherit' },
+      }}
     />
   )
 }

@@ -18,20 +18,20 @@ export function parsePage(input: unknown): { page: PageInput } | { errors: PageE
   const source = isObject(input) ? input : {}
 
   const title = typeof source.title === 'string' ? source.title.trim() : ''
-  if (!title) errors.title = 'Enter a title.'
+  if (!title) errors.title = 'Gib einen Titel ein.'
 
   const slug = typeof source.slug === 'string' && source.slug.trim() ? normaliseSlug(source.slug) : ''
   if (!slug) {
-    errors.slug = 'Enter a slug. Use / for the home page.'
+    errors.slug = 'Gib einen Slug ein. Für die Startseite verwende /.'
   } else if (!SLUG_PATTERN.test(slug)) {
-    errors.slug = 'Use only a–z, 0–9, hyphens and slashes, for example /projekte.'
+    errors.slug = 'Verwende nur a–z, 0–9, Bindestriche und Schrägstriche, zum Beispiel /projekte.'
   } else if (RESERVED.includes(slug.split('/')[1])) {
-    errors.slug = 'This address is reserved.'
+    errors.slug = 'Diese Adresse ist reserviert.'
   }
 
   const components: PageComponent[] = []
   const ids = new Set<string>()
-  if (!Array.isArray(source.components)) errors.components = 'The component list is missing.'
+  if (!Array.isArray(source.components)) errors.components = 'Die Liste der Komponenten fehlt.'
   for (const item of Array.isArray(source.components) ? source.components : []) {
     if (
       !isObject(item) ||
@@ -41,7 +41,7 @@ export function parsePage(input: unknown): { page: PageInput } | { errors: PageE
       !item.id ||
       ids.has(item.id)
     ) {
-      errors.components = 'The page contains an invalid component.'
+      errors.components = 'Die Seite enthält eine ungültige Komponente.'
       continue
     }
     ids.add(item.id)
@@ -49,7 +49,7 @@ export function parsePage(input: unknown): { page: PageInput } | { errors: PageE
     for (const [name, field] of Object.entries(getDefinition(item.type).fields)) {
       const value = item.props[name]
       props[name] = typeof value === 'string' ? value.trim() : ''
-      if (field.required && !props[name]) errors[`${item.id}.${name}`] = `Enter a value for ${field.label}.`
+      if (field.required && !props[name]) errors[`${item.id}.${name}`] = `${field.label} darf nicht leer sein.`
     }
     components.push({ id: item.id, type: item.type, props } as PageComponent)
   }

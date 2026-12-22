@@ -16,21 +16,21 @@ async function ask(question: string) {
   return (value as string | undefined) ?? ''
 }
 
-const password = await ask(`New admin password (at least ${MIN_LENGTH} characters, input is hidden): `)
+const password = await ask(`Neues Admin-Passwort (mindestens ${MIN_LENGTH} Zeichen, Eingabe ist unsichtbar): `)
 const problem =
   password.length < MIN_LENGTH
-    ? `The password needs at least ${MIN_LENGTH} characters.`
-    : (await ask('Repeat the password: ')) !== password
-      ? 'The passwords do not match.'
+    ? `Das Passwort braucht mindestens ${MIN_LENGTH} Zeichen.`
+    : (await ask('Passwort wiederholen: ')) !== password
+      ? 'Die Passwörter stimmen nicht überein.'
       : null
 input.close()
 
 if (problem) {
-  console.error(`${problem} Nothing was changed.`)
+  console.error(`${problem} Es wurde nichts geändert.`)
   process.exitCode = 1
 } else {
   const existing = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, 'utf8').split(/\r?\n/) : []
   const others = existing.filter((line) => line && !line.startsWith(`${ENV_KEY}=`))
   writeFileSync(ENV_FILE, [...others, `${ENV_KEY}=${await hashPassword(password)}`, ''].join('\n'))
-  console.log(`Password saved as a hash in ${ENV_FILE}. You can log in at /admin.`)
+  console.log(`Passwort als Hash in ${ENV_FILE} gespeichert. Du kannst dich unter /admin anmelden.`)
 }

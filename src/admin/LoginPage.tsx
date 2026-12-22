@@ -1,11 +1,11 @@
 import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { SxProps, Theme } from '@mui/material/styles'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { Button } from '../atoms/Button'
 import { api } from '../cms/api'
 import { AdminStyles } from './AdminStyles'
 
@@ -16,7 +16,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    document.title = 'Admin login'
+    document.title = 'Anmelden – Alemas CMS'
   }, [])
 
   async function handleSubmit(event: FormEvent) {
@@ -42,12 +42,12 @@ export function LoginPage() {
         sx={styles.form}
       >
         <Typography variant="h5" component="h1">
-          Admin login
+          Anmelden
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}
         <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
         <TextField
-          label="Password"
+          label="Passwort"
           type="password"
           autoComplete="current-password"
           autoFocus
@@ -55,8 +55,8 @@ export function LoginPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <Button type="submit" variant="contained" disabled={busy}>
-          Log in
+        <Button type="submit" disabled={busy}>
+          Anmelden
         </Button>
       </Paper>
     </>

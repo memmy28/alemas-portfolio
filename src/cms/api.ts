@@ -18,11 +18,11 @@ async function request<Result>(method: string, path: string, body?: unknown): Pr
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
-    throw new ApiError(0, 'The server could not be reached.')
+    throw new ApiError(0, 'Der Server ist nicht erreichbar.')
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || data === null) {
-    throw new ApiError(response.status, data?.message ?? 'The server gave an unexpected answer.', data?.errors)
+    throw new ApiError(response.status, data?.message ?? 'Der Server hat unerwartet geantwortet.', data?.errors)
   }
   return data
 }

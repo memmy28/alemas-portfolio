@@ -28,18 +28,18 @@ class HttpError extends Error {
 }
 
 async function readJson(req: IncomingMessage): Promise<unknown> {
-  if (!req.headers['content-type']?.startsWith('application/json')) throw new HttpError(415, 'Expected JSON.')
+  if (!req.headers['content-type']?.startsWith('application/json')) throw new HttpError(415, 'Es wurde JSON erwartet.')
   const chunks: Buffer[] = []
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    if (size > MAX_BODY_BYTES) throw new HttpError(413, 'The request is too large.')
+    if (size > MAX_BODY_BYTES) throw new HttpError(413, 'Die Anfrage ist zu groß.')
     chunks.push(chunk)
   }
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'))
   } catch {
-    throw new HttpError(400, 'Invalid JSON.')
+    throw new HttpError(400, 'Ungültiges JSON.')
   }
 }
 
@@ -68,7 +68,7 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
   async function login(req: IncomingMessage, res: ServerResponse) {
     const passwordHash = getPasswordHash()
     if (!passwordHash) {
-      throw new HttpError(503, 'No admin password is set yet. Run "npm run admin:password" first.')
+      throw new HttpError(503, 'Es ist noch kein Admin-Passwort festgelegt. Führe zuerst "npm run admin:password" aus.')
     }
     const body = await readJson(req)
     const password = (body as { password?: unknown } | null)?.password
@@ -80,12 +80,12 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
     // Count the attempt before checking it, so parallel guesses are limited too.
     const address = req.socket.remoteAddress ?? ''
     const attempt = attempts.get(address) ?? { count: 0, resets: now + ATTEMPT_WINDOW_MS }
-    if (attempt.count >= MAX_ATTEMPTS) throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.')
+    if (attempt.count >= MAX_ATTEMPTS) throw new HttpError(429, 'Zu viele Versuche. Versuche es in 15 Minuten noch einmal.')
     attempt.count += 1
     attempts.set(address, attempt)
 
     if (typeof password !== 'string' || !(await verifyPassword(password, passwordHash))) {
-      throw new HttpError(401, 'Wrong password.')
+      throw new HttpError(401, 'Falsches Passwort.')
     }
     attempts.delete(address)
     const token = randomBytes(32).toString('hex')
@@ -96,9 +96,9 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
 
   async function readPage(req: IncomingMessage, ownId?: string) {
     const result = parsePage(await readJson(req))
-    if ('errors' in result) throw new HttpError(400, 'Please check the highlighted fields.', result.errors)
+    if ('errors' in result) throw new HttpError(400, 'Bitte prüfe die markierten Felder.', result.errors)
     if (store.read().some((page) => page.slug === result.page.slug && page.id !== ownId)) {
-      throw new HttpError(409, 'Please check the highlighted fields.', { slug: 'Another page already uses this slug.' })
+      throw new HttpError(409, 'Bitte prüfe die markierten Felder.', { slug: 'Eine andere Seite verwendet diesen Slug bereits.' })
     }
     return result.page
   }
@@ -109,7 +109,7 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
     if (endpoint === 'GET /api/session') return { loggedIn: isLoggedIn(req) }
     if (endpoint === 'POST /api/login') return login(req, res)
 
-    if (!isLoggedIn(req)) throw new HttpError(401, 'You are not logged in.')
+    if (!isLoggedIn(req)) throw new HttpError(401, 'Du bist nicht angemeldet.')
 
     if (endpoint === 'POST /api/logout') {
       sessions.delete(getToken(req) ?? '')
@@ -126,7 +126,7 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
     if (id && (req.method === 'PUT' || req.method === 'DELETE')) {
       const input = req.method === 'PUT' ? await readPage(req, id) : null
       const pages = store.read()
-      if (!pages.some((page) => page.id === id)) throw new HttpError(404, 'This page no longer exists.')
+      if (!pages.some((page) => page.id === id)) throw new HttpError(404, 'Diese Seite gibt es nicht mehr.')
       if (!input) {
         store.write(pages.filter((page) => page.id !== id))
         return {}
@@ -135,7 +135,7 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
       store.write(pages.map((page) => (page.id === id ? updated : page)))
       return updated
     }
-    throw new HttpError(404, 'Not found.')
+    throw new HttpError(404, 'Nicht gefunden.')
   }
 
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
@@ -153,7 +153,7 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
       } else {
         console.error(error)
         status = 500
-        body = { message: 'Something went wrong on the server.' }
+        body = { message: 'Auf dem Server ist etwas schiefgelaufen.' }
       }
     }
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
