@@ -35,7 +35,6 @@ const router = createBrowserRouter([
           },
           {
             path: 'components',
-            loader: api.getPages,
             lazy: { Component: async () => (await import('./admin/ComponentsPage')).ComponentsPage },
           },
           { path: '*', loader: () => redirect('/admin/pages') },
