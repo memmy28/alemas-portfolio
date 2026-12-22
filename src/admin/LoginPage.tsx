@@ -3,6 +3,7 @@ import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../cms/api'
@@ -38,7 +39,7 @@ export function LoginPage() {
         component="form"
         variant="outlined"
         onSubmit={handleSubmit}
-        sx={{ m: 'auto', p: 4, width: 'min(360px, calc(100% - 32px))', display: 'grid', gap: 2, boxSizing: 'border-box' }}
+        sx={styles.form}
       >
         <Typography variant="h5" component="h1">
           Admin login
@@ -61,3 +62,14 @@ export function LoginPage() {
     </>
   )
 }
+
+const styles = {
+  form: {
+    m: 'auto',
+    p: 4,
+    width: 'min(360px, calc(100% - 32px))',
+    display: 'grid',
+    gap: 2,
+    boxSizing: 'border-box',
+  },
+} satisfies Record<string, SxProps<Theme>>

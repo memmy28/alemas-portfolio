@@ -5,6 +5,7 @@ import IconButton from '@mui/material/IconButton'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
@@ -99,12 +100,12 @@ function PageEditor({ page }: { page?: Page }) {
 
   return (
     <Box component="form" noValidate onSubmit={handleSubmit}>
-      <Box component="fieldset" disabled={busy} sx={{ border: 0, p: 0, m: 0, minWidth: 0, display: 'grid', gap: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
+      <Box component="fieldset" disabled={busy} sx={styles.fieldset}>
+        <Box sx={styles.header}>
           <Typography variant="h4" component="h1">
             {page ? 'Edit page' : 'New page'}
           </Typography>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={styles.headerActions}>
             {page && (
               <Button href={saved.slug} target="_blank">
                 View
@@ -143,9 +144,9 @@ function PageEditor({ page }: { page?: Page }) {
           const { label, fields } = getDefinition(component.type)
           const props: Record<string, string> = component.props
           return (
-            <Paper key={component.id} variant="outlined" sx={{ p: 2, display: 'grid', gap: 2 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Typography sx={{ flexGrow: 1, fontWeight: 700 }}>{label}</Typography>
+            <Paper key={component.id} variant="outlined" sx={styles.component}>
+              <Box sx={styles.componentHeader}>
+                <Typography sx={styles.componentLabel}>{label}</Typography>
                 <IconButton disabled={index === 0} onClick={() => move(index, -1)} aria-label={`Move ${label} up`}>
                   <ArrowUpIcon />
                 </IconButton>
@@ -178,7 +179,7 @@ function PageEditor({ page }: { page?: Page }) {
             </Paper>
           )
         })}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+        <Box sx={styles.addButtons}>
           {componentNames.map((name) => (
             <Button
               key={name}
@@ -203,3 +204,42 @@ function PageEditor({ page }: { page?: Page }) {
     </Box>
   )
 }
+
+const styles = {
+  fieldset: {
+    border: 0,
+    p: 0,
+    m: 0,
+    minWidth: 0,
+    display: 'grid',
+    gap: 3,
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 2,
+  },
+  headerActions: {
+    display: 'flex',
+    gap: 1,
+  },
+  component: {
+    p: 2,
+    display: 'grid',
+    gap: 2,
+  },
+  componentHeader: {
+    display: 'flex',
+    alignItems: 'center',
+  },
+  componentLabel: {
+    flexGrow: 1,
+    fontWeight: 700,
+  },
+  addButtons: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 1,
+  },
+} satisfies Record<string, SxProps<Theme>>

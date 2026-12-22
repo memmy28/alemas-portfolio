@@ -10,6 +10,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { PencilSimpleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
@@ -36,7 +37,7 @@ export function PagesPage() {
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 3 }}>
+      <Box sx={styles.header}>
         <Typography variant="h4" component="h1">
           Pages
         </Typography>
@@ -45,7 +46,7 @@ export function PagesPage() {
         </Button>
       </Box>
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <Alert severity="error" sx={styles.error}>
           {error}
         </Alert>
       )}
@@ -72,7 +73,7 @@ export function PagesPage() {
                   </TableCell>
                   <TableCell>{page.slug}</TableCell>
                   <TableCell>{page.components.length}</TableCell>
-                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                  <TableCell align="right" sx={styles.actions}>
                     <IconButton component={Link} to={`/admin/pages/${page.id}`} aria-label={`Edit ${page.title}`}>
                       <PencilSimpleIcon />
                     </IconButton>
@@ -98,3 +99,15 @@ export function PagesPage() {
     </>
   )
 }
+
+const styles = {
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 2,
+    mb: 3,
+  },
+  error: { mb: 2 },
+  actions: { whiteSpace: 'nowrap' },
+} satisfies Record<string, SxProps<Theme>>
