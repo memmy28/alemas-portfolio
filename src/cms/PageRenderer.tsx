@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ComponentType } from 'react'
 import { registry } from './registry'
 import type { Page } from './types'
 
@@ -9,9 +9,9 @@ export function PageRenderer({ page }: { page: Page }) {
 
   return (
     <main>
-      {page.components.map(({ type, props }, index) => {
-        const Component = registry[type]
-        return <Component key={index} {...props} />
+      {page.components.map(({ id, type, props }) => {
+        const Component = registry[type] as ComponentType<Record<string, string>>
+        return <Component key={id} {...props} />
       })}
     </main>
   )

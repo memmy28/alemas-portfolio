@@ -1,11 +1,12 @@
-import type { Page } from '../types'
+import type { Page } from './types'
 
-/** Fallback for unknown URLs, so it is not listed in `pages`. */
 export const notFound: Page = {
+  id: 'not-found',
   slug: '/404',
   title: 'Seite nicht gefunden',
   components: [
     {
+      id: 'not-found-hero',
       type: 'hero',
       props: {
         heading: '404',

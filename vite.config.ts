@@ -1,11 +1,19 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import { createApi } from './server/api.ts'
+import { getPasswordHash } from './server/password.ts'
+
+const cmsApi = (): Plugin => ({
+  name: 'cms-api',
+  configureServer(server) {
+    server.middlewares.use(createApi({ dataFile: 'data/pages.json', getPasswordHash, secureCookies: false }))
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
   devtools: {
-    // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
-  plugins: [react()],
+  plugins: [react(), cmsApi()],
 })
