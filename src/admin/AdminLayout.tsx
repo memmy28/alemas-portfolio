@@ -68,9 +68,7 @@ export function AdminLayout() {
         </List>
       </Box>
       <Box component="main" sx={styles.main}>
-        <Box sx={styles.content}>
-          <Outlet />
-        </Box>
+        <Outlet />
       </Box>
     </Box>
   )
@@ -111,7 +109,6 @@ const styles = {
     minWidth: 0,
     p: { xs: 2, md: 4 },
   },
-  content: { maxWidth: 900 },
   navItem: {
     flex: { xs: 'none', md: 'initial' },
     width: { xs: 'auto', md: '100%' },

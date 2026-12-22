@@ -6,14 +6,13 @@ type Field = {
 
 type Definition = {
   label: string
-  description: string
+  description?: string
   fields: Record<string, Field>
 }
 
 export const definitions = {
   hero: {
     label: 'Hero',
-    description: 'Großer Einstieg mit Überschrift (h1) und Unterüberschrift.',
     fields: {
       heading: { label: 'Überschrift', type: 'text', required: true },
       subheading: { label: 'Unterüberschrift', type: 'multiline', required: false },
