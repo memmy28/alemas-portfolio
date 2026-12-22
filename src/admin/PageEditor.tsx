@@ -3,12 +3,13 @@ import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { ArrowDownIcon, ArrowSquareOutIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowSquareOutIcon, ArrowUpIcon, TrashIcon } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useBeforeUnload, useBlocker, useLoaderData, useNavigate, useParams } from 'react-router'
 import { Button } from '../atoms/Button'
 import { Card } from '../atoms/Card'
+import { Dropdown } from '../atoms/Dropdown'
 import { TextField } from '../atoms/TextField'
 import { api, ApiError } from '../cms/api'
 import type { Page, PageComponent, PageInput } from '../cms/types'
@@ -134,22 +135,24 @@ function PageEditor({ page }: { page?: Page }) {
         {message && <Alert severity="error">{message}</Alert>}
         {errors.components && <Alert severity="error">{errors.components}</Alert>}
 
-        <TextField
-          label="Titel"
-          required
-          value={draft.title}
-          onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-          error={!!errors.title}
-          helperText={errors.title ?? 'Wird im Browser-Tab angezeigt.'}
-        />
-        <TextField
-          label="Slug"
-          required
-          value={draft.slug}
-          onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
-          error={!!errors.slug}
-          helperText={errors.slug ?? 'Die Adresse der Seite, zum Beispiel /projekte. Für die Startseite verwende /.'}
-        />
+        <Box sx={styles.pageFields}>
+          <TextField
+            label="Titel"
+            required
+            value={draft.title}
+            onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+            error={!!errors.title}
+            helperText={errors.title ?? 'Wird im Browser-Tab angezeigt.'}
+          />
+          <TextField
+            label="Slug"
+            required
+            value={draft.slug}
+            onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
+            error={!!errors.slug}
+            helperText={errors.slug ?? 'Die Adresse der Seite, zum Beispiel /projekte.'}
+          />
+        </Box>
 
         <Typography variant="h6" component="h2">
           Komponenten
@@ -189,6 +192,7 @@ function PageEditor({ page }: { page?: Page }) {
               {Object.entries(fields).map(([name, field]) => (
                 <TextField
                   key={name}
+                  color={colors[component.id] === 'secondary' ? 'primary' : 'secondary'}
                   label={field.label}
                   required={field.required}
                   multiline={field.type === 'multiline'}
@@ -201,18 +205,11 @@ function PageEditor({ page }: { page?: Page }) {
             </Card>
           )
         })}
-        <Box sx={styles.addButtons}>
-          {componentNames.map((name) => (
-            <Button
-              key={name}
-              color="secondary"
-              startIcon={<PlusIcon />}
-              onClick={() => addComponent(name)}
-            >
-              {getDefinition(name).label} hinzufügen
-            </Button>
-          ))}
-        </Box>
+        <Dropdown
+          label="Komponente hinzufügen"
+          options={componentNames.map((name) => ({ value: name, label: getDefinition(name).label }))}
+          onSelect={addComponent}
+        />
       </Box>
       {blocker.state === 'blocked' && (
         <ConfirmDialog
@@ -248,6 +245,12 @@ const styles = {
     flexWrap: 'wrap',
     gap: 2,
   },
+  pageFields: {
+    display: 'grid',
+    gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+    alignItems: 'start',
+    gap: 3,
+  },
   componentHeader: {
     display: 'flex',
     alignItems: 'center',
@@ -259,10 +262,5 @@ const styles = {
   componentAction: {
     color: 'inherit',
     '&.Mui-disabled': { color: 'inherit', opacity: 0.4 },
-  },
-  addButtons: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 2,
   },
 } satisfies Record<string, SxProps<Theme>>

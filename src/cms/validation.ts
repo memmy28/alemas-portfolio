@@ -22,7 +22,7 @@ export function parsePage(input: unknown): { page: PageInput } | { errors: PageE
 
   const slug = typeof source.slug === 'string' && source.slug.trim() ? normaliseSlug(source.slug) : ''
   if (!slug) {
-    errors.slug = 'Gib einen Slug ein. Für die Startseite verwende /.'
+    errors.slug = 'Gib einen Slug ein.'
   } else if (!SLUG_PATTERN.test(slug)) {
     errors.slug = 'Verwende nur a–z, 0–9, Bindestriche und Schrägstriche, zum Beispiel /projekte.'
   } else if (RESERVED.includes(slug.split('/')[1])) {
