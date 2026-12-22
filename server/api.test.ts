@@ -115,6 +115,20 @@ test('the admin can add, edit and delete pages', async (t) => {
   assert.equal((await getPages()).length, 1)
 })
 
+test('the start page can be edited, but not deleted or moved', async (t) => {
+  const { call, getPages, login } = await start(t)
+  const cookie = await login()
+  const path = '/pages/startseite'
+  assert.equal((await call('DELETE', path, undefined, cookie)).status, 403)
+  const moved = await call('PUT', path, validPage, cookie)
+  assert.equal(moved.status, 400)
+  assert.deepEqual(Object.keys(moved.body.errors), ['slug'])
+  assert.equal((await call('PUT', path, { ...validPage, slug: '/', title: 'Neu' }, cookie)).status, 200)
+  const [page] = await getPages()
+  assert.equal(page.slug, '/')
+  assert.equal(page.title, 'Neu')
+})
+
 test('invalid pages are rejected', async (t) => {
   const { call, login } = await start(t)
   const cookie = await login()

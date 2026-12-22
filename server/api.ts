@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { parsePage } from '../src/cms/validation.ts'
+import { parsePage, START_SLUG } from '../src/cms/validation.ts'
 import { verifyPassword } from './password.ts'
 import { createStore } from './store.ts'
 
@@ -126,10 +126,16 @@ export function createApi({ dataFile, getPasswordHash, secureCookies }: Options)
     if (id && (req.method === 'PUT' || req.method === 'DELETE')) {
       const input = req.method === 'PUT' ? await readPage(req, id) : null
       const pages = store.read()
-      if (!pages.some((page) => page.id === id)) throw new HttpError(404, 'Diese Seite gibt es nicht mehr.')
+      const current = pages.find((page) => page.id === id)
+      if (!current) throw new HttpError(404, 'Diese Seite gibt es nicht mehr.')
+      const isStartPage = current.slug === START_SLUG
       if (!input) {
+        if (isStartPage) throw new HttpError(403, 'Die Startseite kann nicht gelöscht werden.')
         store.write(pages.filter((page) => page.id !== id))
         return {}
+      }
+      if (isStartPage && input.slug !== START_SLUG) {
+        throw new HttpError(400, 'Bitte prüfe die markierten Felder.', { slug: 'Der Slug der Startseite kann nicht geändert werden.' })
       }
       const updated = { id, ...input }
       store.write(pages.map((page) => (page.id === id ? updated : page)))

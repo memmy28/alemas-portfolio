@@ -3,6 +3,8 @@ import type { PageComponent, PageInput } from './types.ts'
 
 export type PageErrors = Record<string, string>
 
+export const START_SLUG = '/'
+
 const SLUG_PATTERN = /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/
 const RESERVED = ['admin', 'api', 'assets']
 

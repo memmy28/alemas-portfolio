@@ -13,7 +13,7 @@ import { Dropdown } from '../atoms/Dropdown'
 import { TextField } from '../atoms/TextField'
 import { api, ApiError } from '../cms/api'
 import type { Page, PageComponent, PageInput } from '../cms/types'
-import { parsePage, type PageErrors } from '../cms/validation'
+import { parsePage, START_SLUG, type PageErrors } from '../cms/validation'
 import { componentNames, getDefinition, type ComponentName } from '../components/definitions'
 import { pickCardColor, pickCardColors, type CardColor } from '../theme/cardColors'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -47,6 +47,7 @@ function PageEditor({ page }: { page?: Page }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const isStartPage = saved.slug === START_SLUG
   const hasChanges = JSON.stringify(draft) !== JSON.stringify(saved)
   const blocker = useBlocker(hasChanges)
   useBeforeUnload((event) => {
@@ -147,10 +148,16 @@ function PageEditor({ page }: { page?: Page }) {
           <TextField
             label="Slug"
             required
+            disabled={isStartPage}
             value={draft.slug}
             onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
             error={!!errors.slug}
-            helperText={errors.slug ?? 'Die Adresse der Seite, zum Beispiel /projekte.'}
+            helperText={
+              errors.slug ??
+              (isStartPage
+                ? 'Der Slug der Startseite kann nicht geändert werden.'
+                : 'Die Adresse der Seite, zum Beispiel /projekte.')
+            }
           />
         </Box>
 

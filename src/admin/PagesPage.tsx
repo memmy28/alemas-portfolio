@@ -15,6 +15,7 @@ import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router'
 import { Button } from '../atoms/Button'
 import { api } from '../cms/api'
 import type { Page } from '../cms/types'
+import { START_SLUG } from '../cms/validation'
 import { offsetLayer } from '../theme/offsetLayer'
 import { ConfirmDialog } from './ConfirmDialog'
 
@@ -74,7 +75,12 @@ export function PagesPage() {
                     <IconButton size="small" component={Link} to={`/admin/pages/${page.id}`} aria-label={`${page.title} bearbeiten`}>
                       <PencilSimpleIcon />
                     </IconButton>
-                    <IconButton size="small" onClick={() => setPageToDelete(page)} aria-label={`${page.title} löschen`}>
+                    <IconButton
+                      size="small"
+                      disabled={page.slug === START_SLUG}
+                      onClick={() => setPageToDelete(page)}
+                      aria-label={`${page.title} löschen`}
+                    >
                       <TrashIcon />
                     </IconButton>
                   </TableCell>
