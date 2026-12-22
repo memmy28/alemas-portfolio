@@ -1,19 +1,20 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
-import Paper from '@mui/material/Paper'
-import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowSquareOutIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { useBeforeUnload, useBlocker, useLoaderData, useNavigate, useParams } from 'react-router'
+import { Link, useBeforeUnload, useBlocker, useLoaderData, useNavigate, useParams } from 'react-router'
 import { Button } from '../atoms/Button'
+import { Card } from '../atoms/Card'
+import { TextField } from '../atoms/TextField'
 import { api, ApiError } from '../cms/api'
 import type { Page, PageComponent, PageInput } from '../cms/types'
 import { parsePage, type PageErrors } from '../cms/validation'
 import { componentNames, getDefinition, type ComponentName } from '../components/definitions'
+import { pickCardColor, pickCardColors, type CardColor } from '../theme/cardColors'
 import { ConfirmDialog } from './ConfirmDialog'
 
 const emptyPage: PageInput = { title: '', slug: '', components: [] }
@@ -37,6 +38,10 @@ function PageEditor({ page }: { page?: Page }) {
   const navigate = useNavigate()
   const [saved, setSaved] = useState<PageInput>(page ?? emptyPage)
   const [draft, setDraft] = useState<PageInput>(saved)
+  const [colors, setColors] = useState<Record<string, CardColor>>(() => {
+    const picked = pickCardColors(saved.components.length)
+    return Object.fromEntries(saved.components.map(({ id }, index) => [id, picked[index]]))
+  })
   const [errors, setErrors] = useState<PageErrors>({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -48,6 +53,13 @@ function PageEditor({ page }: { page?: Page }) {
   })
 
   const setComponents = (components: PageComponent[]) => setDraft({ ...draft, components })
+
+  function addComponent(name: ComponentName) {
+    const component = createComponent(name)
+    const last = draft.components[draft.components.length - 1]
+    setColors({ ...colors, [component.id]: pickCardColor(last && colors[last.id]) })
+    setComponents([...draft.components, component])
+  }
 
   function setProp(id: string, name: string, value: string) {
     setComponents(
@@ -107,10 +119,13 @@ function PageEditor({ page }: { page?: Page }) {
           </Typography>
           <Box sx={styles.headerActions}>
             {page && (
-              <Button color="secondary" href={saved.slug} target="_blank">
+              <Button color="secondary" href={saved.slug} target="_blank" endIcon={<ArrowSquareOutIcon />}>
                 Ansehen
               </Button>
             )}
+            <Button color="secondary" component={Link} to="/admin/pages">
+              Abbrechen
+            </Button>
             <Button type="submit" disabled={busy || !hasChanges}>
               {page && !hasChanges ? 'Gespeichert' : 'Speichern'}
             </Button>
@@ -144,13 +159,19 @@ function PageEditor({ page }: { page?: Page }) {
           const { label, fields } = getDefinition(component.type)
           const props: Record<string, string> = component.props
           return (
-            <Paper key={component.id} variant="outlined" sx={styles.component}>
+            <Card key={component.id} color={colors[component.id]}>
               <Box sx={styles.componentHeader}>
                 <Typography sx={styles.componentLabel}>{label}</Typography>
-                <IconButton disabled={index === 0} onClick={() => move(index, -1)} aria-label={`${label} nach oben verschieben`}>
+                <IconButton
+                  sx={styles.componentAction}
+                  disabled={index === 0}
+                  onClick={() => move(index, -1)}
+                  aria-label={`${label} nach oben verschieben`}
+                >
                   <ArrowUpIcon />
                 </IconButton>
                 <IconButton
+                  sx={styles.componentAction}
                   disabled={index === draft.components.length - 1}
                   onClick={() => move(index, 1)}
                   aria-label={`${label} nach unten verschieben`}
@@ -158,6 +179,7 @@ function PageEditor({ page }: { page?: Page }) {
                   <ArrowDownIcon />
                 </IconButton>
                 <IconButton
+                  sx={styles.componentAction}
                   onClick={() => setComponents(draft.components.filter(({ id }) => id !== component.id))}
                   aria-label={`${label} entfernen`}
                 >
@@ -176,7 +198,7 @@ function PageEditor({ page }: { page?: Page }) {
                   helperText={errors[`${component.id}.${name}`]}
                 />
               ))}
-            </Paper>
+            </Card>
           )
         })}
         <Box sx={styles.addButtons}>
@@ -185,7 +207,7 @@ function PageEditor({ page }: { page?: Page }) {
               key={name}
               color="secondary"
               startIcon={<PlusIcon />}
-              onClick={() => setComponents([...draft.components, createComponent(name)])}
+              onClick={() => addComponent(name)}
             >
               {getDefinition(name).label} hinzufügen
             </Button>
@@ -226,11 +248,6 @@ const styles = {
     flexWrap: 'wrap',
     gap: 2,
   },
-  component: {
-    p: 2,
-    display: 'grid',
-    gap: 2,
-  },
   componentHeader: {
     display: 'flex',
     alignItems: 'center',
@@ -238,6 +255,10 @@ const styles = {
   componentLabel: {
     flexGrow: 1,
     fontWeight: 700,
+  },
+  componentAction: {
+    color: 'inherit',
+    '&.Mui-disabled': { color: 'inherit', opacity: 0.4 },
   },
   addButtons: {
     display: 'flex',
